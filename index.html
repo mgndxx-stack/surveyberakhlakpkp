@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Survei BerAKHLAK - Balai Besar POM di Pangkal Pinang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-sky-top: #0b6ec9;
+      --bg-sky-mid: #1d8ae3;
+      --bg-sky-low: #8fd0ff;
+      --bg-surface: rgba(255, 255, 255, 0.94);
+      --ink-primary: #0f2338;
+      --ink-secondary: #47627d;
+      --accent-lime: #d8f85a;
+      --accent-lime-hover: #cbf042;
+      --accent-navy: #0e3a66;
+      --border-subtle: rgba(255, 255, 255, 0.45);
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--ink-primary);
+      background:
+        radial-gradient(ellipse 90% 45% at 15% 96%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.35) 55%, transparent 80%),
+        radial-gradient(ellipse 85% 40% at 55% 100%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.25) 60%, transparent 82%),
+        radial-gradient(ellipse 80% 42% at 92% 92%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.2) 58%, transparent 80%),
+        linear-gradient(180deg, #0a67c2 0%, #1683df 48%, #5ab8f5 78%, #d9f1ff 100%);
+      background-attachment: fixed;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 20px 50px rgba(8, 52, 99, 0.18);
+    }
+    .btn-lime {
+      background-color: var(--accent-lime);
+      color: #0b2239;
+    }
+    .btn-lime:hover:not(:disabled) {
+      background-color: var(--accent-lime-hover);
+    }
+    .btn-lime:disabled {
+      background-color: rgba(216, 248, 90, 0.45);
+      color: rgba(11, 34, 57, 0.55);
+    }
+    .behavior-chip {
+      transition: all 0.14s ease;
+    }
+    .behavior-chip.selected {
+      background-color: #0e3a66;
+      color: #d8f85a;
+      border-color: #0e3a66;
+      box-shadow: 0 6px 16px rgba(14, 58, 102, 0.25);
+    }
+    .behavior-chip:disabled:not(.selected) {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+  <!-- Header minimal tanpa tombol kanan atas -->
+  <header class="bg-[#0b6ec9]/75 backdrop-blur-md border-b border-white/20 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-[#d8f85a] text-[#0b2239] flex items-center justify-center font-extrabold text-sm">
+          B
+        </div>
+        <div class="leading-tight">
+          <div class="text-sm font-bold text-white tracking-tight">Survei Budaya Kerja BerAKHLAK</div>
+          <div class="text-[11px] text-sky-100">Balai Besar POM di Pangkal Pinang</div>
+        </div>
+      </div>
+      <div id="adminHeaderBadge" class="hidden items-center gap-2">
+        <span class="text-xs px-2.5 py-1 rounded-full bg-[#d8f85a] text-[#0b2239] font-semibold">Mode Admin (0852)</span>
+        <button id="btnLogoutAdmin" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-[#0e3a66]/80 text-white border border-white/25 hover:bg-[#0e3a66] font-medium">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl px-4 py-3 text-sm font-medium shadow-lg border"></div>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- VIEW 1: LOGIN -->
+    <section id="viewLogin" class="max-w-md mx-auto mt-6 sm:mt-12">
+      <div class="glass-card rounded-3xl p-6 sm:p-8">
+        <div class="mb-6">
+          <h1 class="text-2xl font-bold tracking-tight text-[#0f2338]">Portal Survei BerAKHLAK</h1>
+          <p class="text-xs text-[#47627d] mt-1">Balai Besar POM di Pangkal Pinang</p>
+        </div>
+
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="nipInput" class="block text-sm font-semibold text-[#0f2338] mb-1.5">
+              Masukkan Nomor Induk Pegawai (NIP)
+            </label>
+            <input
+              id="nipInput"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="Contoh: 197912122006041005"
+              class="w-full rounded-xl border border-slate-300/90 bg-white px-3.5 py-2.5 text-sm text-[#0f2338] focus:outline-none focus:ring-2 focus:ring-[#0b6ec9]/40 focus:border-[#0b6ec9]"
+              required
+            />
+          </div>
+
+          <div id="loginError" class="hidden rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-red-700"></div>
+
+          <button
+            type="submit"
+            class="w-full rounded-full btn-lime font-bold py-2.5 text-sm transition cursor-pointer shadow-sm"
+          >
+            Login
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 1B: SELAMAT DATANG & PETUNJUK SURVEI -->
+    <section id="viewWelcome" class="hidden max-w-2xl mx-auto mt-4 sm:mt-8">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="text-center border-b border-slate-200/80 pb-5">
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#0f2338]">Selamat Datang</h1>
+          <p class="text-sm text-[#47627d] mt-1.5">
+            Survei Pemetaan &amp; Pengukuran Budaya Kerja ASN (Indeks BerAKHLAK) Tahun 2026
+          </p>
+          <p class="text-xs text-[#47627d] mt-2">
+            Peserta: <span id="welcomeUserName" class="font-semibold text-[#0f2338]">-</span>
+            <span class="font-mono ml-1">(<span id="welcomeUserNip">-</span>)</span>
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <h2 class="text-lg font-bold text-[#0f2338]">Petunjuk Survei</h2>
+          <p class="text-xs font-semibold uppercase tracking-wide text-[#47627d]">Cara Pengisian Survei</p>
+          <ul class="list-disc pl-5 space-y-2 text-sm text-[#0f2338] leading-relaxed">
+            <li>Survei ini membutuhkan waktu <strong>sekitar 10 - 15 menit</strong>.</li>
+            <li>Agar respon Anda tercatat, selesaikan bagian pertanyaan dalam <strong>satu waktu pengisian</strong>. Di mana Anda diminta untuk memilih <strong>sepuluh (10)</strong> kata dari daftar nilai / perilaku pada masing-masing pertanyaan (Pribadi dan Unit Kerja).</li>
+            <li><strong>Klik nilai/perilaku</strong> yang tersedia, dan klik sekali lagi untuk membatalkan.</li>
+            <li>Urutkan prioritas nilai/perilaku yang Anda pilih melalui daftar pilihan aktif Anda.</li>
+            <li>Tekan tombol <strong>&ldquo;Selanjutnya&rdquo;</strong> untuk ke halaman berikutnya.</li>
+            <li>Selesaikan survei Anda sampai terdapat konfirmasi <strong>data telah tersimpan</strong>.</li>
+            <li>Setiap orang hanya melakukan <strong>1X pengisian</strong>.</li>
+            <li>Tekan tombol di bawah untuk melanjutkan.</li>
+          </ul>
+        </div>
+
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+          <button
+            id="btnWelcomeBack"
+            type="button"
+            class="px-5 py-2.5 rounded-full bg-[#0e3a66] hover:bg-[#092949] text-white text-sm font-semibold cursor-pointer transition"
+          >
+            Kembali
+          </button>
+          <button
+            id="btnStartSurvey"
+            type="button"
+            class="px-6 py-2.5 rounded-full btn-lime text-sm font-bold transition cursor-pointer inline-flex items-center gap-2 shadow-sm"
+          >
+            <span aria-hidden="true">&raquo;</span>
+            <span>Mulai</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SURVEY WIZARD (STEP 1 PRIBADI & STEP 2 UNIT KERJA) -->
+    <section id="viewSurvey" class="hidden space-y-4">
+      <!-- Sticky bar penghitung & daftar perilaku terpilih -->
+      <div class="sticky top-14 z-20 glass-card rounded-2xl px-4 py-3 space-y-2.5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-2 flex-1 min-w-[260px]">
+            <h2 id="questionTitle" class="text-base sm:text-lg font-bold tracking-tight text-[#0f2338]">
+              Pertanyaan pertama : Nilai-Nilai Pribadi
+            </h2>
+            <div
+              id="questionSubtitle"
+              class="rounded-xl bg-[#d8f85a] border-2 border-[#0e3a66] px-3.5 py-2.5 text-sm sm:text-base text-[#0b2239] leading-snug shadow-sm"
+            >
+              <strong>Panduan :</strong> Harap pilih sepuluh (10) dari nilai / perilaku berikut <strong>yang menggambarkan diri Anda &amp; Anda anggap penting</strong>. Silakan klik kotak untuk memilih atau menghapus nilai / perilaku.
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="selectionCounter" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-[#0e3a66] text-[#d8f85a] shadow-sm">
+              0 / 10 terpilih
+            </span>
+          </div>
+        </div>
+
+        <div id="selectedPills" class="flex flex-wrap gap-1.5 min-h-[28px] items-center text-xs text-[#47627d]">
+          <span>Belum ada perilaku yang dipilih.</span>
+        </div>
+      </div>
+
+      <!-- Grid pilihan perilaku (compact, tanpa nomor, tanpa label core value/klasifikasi) -->
+      <div class="glass-card rounded-2xl p-3.5 sm:p-4">
+        <div id="behaviorGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2"></div>
+      </div>
+
+      <!-- Navigasi bawah -->
+      <div class="flex items-center justify-between pt-1">
+        <button
+          id="btnPrevStep"
+          type="button"
+          class="px-5 py-2.5 rounded-full bg-[#0e3a66] hover:bg-[#092949] text-white text-sm font-semibold cursor-pointer transition"
+        >
+          Kembali ke Login
+        </button>
+        <button
+          id="btnNextStep"
+          type="button"
+          disabled
+          class="px-6 py-2.5 rounded-full btn-lime text-sm font-bold transition cursor-pointer disabled:cursor-not-allowed shadow-sm"
+        >
+          Selanjutnya
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: THANK YOU -->
+    <section id="viewThanks" class="hidden max-w-lg mx-auto mt-10">
+      <div class="glass-card rounded-3xl p-8 text-center space-y-4">
+        <div class="w-12 h-12 rounded-full bg-[#d8f85a] text-[#0b2239] flex items-center justify-center mx-auto text-xl font-extrabold">
+          &#10003;
+        </div>
+        <h2 class="text-2xl font-bold text-[#0f2338]">Terima Kasih</h2>
+        <p class="text-sm text-[#47627d]">
+          Jawaban survei budaya kerja BerAKHLAK Anda telah tersimpan. Setiap NIP hanya dapat mengisi survei satu kali.
+        </p>
+        <button
+          id="btnBackToLogin"
+          type="button"
+          class="mt-2 px-6 py-2.5 rounded-full btn-lime text-sm font-bold cursor-pointer shadow-sm"
+        >
+          Kembali ke Halaman Login
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 4: ADMIN DASHBOARD -->
+    <section id="viewAdmin" class="hidden space-y-6">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl font-bold text-[#0f2338]">Dashboard Analisa BerAKHLAK</h1>
+          <p class="text-xs text-[#47627d]">Rekapitulasi implementasi Pribadi &amp; Unit Kerja (55 Pegawai)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btnExportDashboardXls"
+            type="button"
+            class="px-4 py-2 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer shadow-sm"
+          >
+            Spreadsheet Detail Dashboard (.xls)
+          </button>
+          <button
+            id="btnExportXls"
+            type="button"
+            class="px-4 py-2 rounded-full btn-lime text-xs font-bold cursor-pointer"
+          >
+            Ekspor Spreadsheet (.xls)
+          </button>
+          <button
+            id="btnExportCsv"
+            type="button"
+            class="px-4 py-2 rounded-full bg-[#0e3a66] hover:bg-[#092949] text-white text-xs font-semibold cursor-pointer"
+          >
+            Ekspor CSV
+          </button>
+          <button
+            id="btnResetData"
+            type="button"
+            class="px-4 py-2 rounded-full border border-red-300 text-red-700 bg-red-50 hover:bg-red-100 text-xs font-semibold cursor-pointer"
+          >
+            Reset Jawaban
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-[#47627d]">Total Pegawai</div>
+          <div id="kpiTotal" class="text-2xl font-bold mt-1 text-[#0f2338]">55</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-[#47627d]">Sudah Mengisi</div>
+          <div id="kpiDone" class="text-2xl font-bold text-[#0e3a66] mt-1">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-[#47627d]">Belum Mengisi</div>
+          <div id="kpiPending" class="text-2xl font-bold text-amber-700 mt-1">55</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-[#47627d]">Partisipasi</div>
+          <div id="kpiRate" class="text-2xl font-bold mt-1 text-[#0f2338]">0.0%</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 col-span-2 sm:col-span-1">
+          <div class="text-xs text-[#47627d]">Rata-Rata Implementasi</div>
+          <div id="kpiAvgImplementation" class="text-2xl font-bold text-[#0e3a66] mt-1">0.0%</div>
+        </div>
+      </div>
+
+      <!-- Detail Jawaban per Peserta -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-[#0f2338]">Detail Jawaban per Peserta</h2>
+            <p class="text-xs text-[#47627d]">Ketik nama atau NIP peserta untuk memilih rekomendasi dan melihat rekap Core Value (hanya klasifikasi Positif)</p>
+          </div>
+          <div class="relative min-w-[260px] sm:min-w-[300px]">
+            <input
+              id="adminParticipantSearch"
+              type="text"
+              autocomplete="off"
+              placeholder="Cari nama atau NIP peserta..."
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-[#0f2338] focus:outline-none focus:ring-2 focus:ring-[#0b6ec9]/40 focus:border-[#0b6ec9]"
+            />
+            <div
+              id="adminParticipantSuggestions"
+              class="hidden absolute left-0 right-0 mt-1 max-h-60 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl z-30 divide-y divide-slate-100"
+            ></div>
+            <input id="adminParticipantSelect" type="hidden" value="" />
+          </div>
+        </div>
+
+        <div id="adminParticipantMeta" class="text-xs text-[#47627d] bg-slate-50/90 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
+          Silakan cari dan pilih nama peserta pada kolom pencarian di atas.
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs text-[#47627d]">
+                <th class="py-2 pr-3">Core Value</th>
+                <th class="py-2 px-3 text-right">Pribadi</th>
+                <th class="py-2 px-3 text-right">Unit Kerja</th>
+                <th class="py-2 pl-3 text-center">Kesimpulan</th>
+              </tr>
+            </thead>
+            <tbody id="adminParticipantBody" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="4" class="py-4 text-center text-xs text-[#47627d]">Belum ada peserta yang dipilih.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Persentase Implementasi per Core Value di Kantor -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[#0f2338]">Persentase Implementasi Nilai BerAKHLAK di Kantor</h2>
+            <p class="text-xs text-[#47627d]">Dihitung dari (jumlah peserta dengan kesimpulan = 1 ÷ total pegawai 55) × 100%</p>
+          </div>
+          <span id="adminOfficeImplementationNote" class="text-xs font-semibold px-3 py-1 rounded-full bg-sky-50 text-[#0e3a66] border border-sky-200">
+            Basis: 55 Pegawai
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs text-[#47627d]">
+                <th class="py-2 pr-3">Core Value</th>
+                <th class="py-2 px-3 text-right">Kesimpulan = 1</th>
+                <th class="py-2 px-3 text-right">Total Pegawai</th>
+                <th class="py-2 px-3 text-right">Persentase</th>
+                <th class="py-2 pl-3 w-48 sm:w-64">Visualisasi</th>
+              </tr>
+            </thead>
+            <tbody id="adminOfficeImplementationBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Status Responden -->
+      <div class="glass-card rounded-2xl p-5">
+        <h2 class="text-sm font-bold text-[#0f2338] mb-3">Status Pengisian Pegawai</h2>
+        <div class="overflow-x-auto max-h-96">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead class="sticky top-0 bg-white/95 border-b border-slate-200 text-xs text-[#47627d]">
+              <tr>
+                <th class="py-2 pr-3">No</th>
+                <th class="py-2 px-3">Nama Pegawai</th>
+                <th class="py-2 px-3">NIP</th>
+                <th class="py-2 px-3">Status</th>
+                <th class="py-2 pl-3">Waktu Submit</th>
+              </tr>
+            </thead>
+            <tbody id="adminStatusBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ADMIN_NIP = "0852";
+    const TARGET_COUNT = 10;
+    const STORAGE_KEY = "berakhlak_bbpom_pangkalpinang_responses_v1";
+
+    const CORE_VALUES = [
+      "Berorientasi Pelayanan",
+      "Akuntabel",
+      "Kompeten",
+      "Harmonis",
+      "Loyal",
+      "Adaptif",
+      "Kolaboratif"
+    ];
+
+    const ACCOUNTS = [
+      { nama: "Alex Sander, S.Farm., Apt., M.H.", nip: "197912122006041005" },
+      { nama: "Mardianto, S.Farm., Apt.", nip: "198303262008121001" },
+      { nama: "Ria Emeilia, S.Farm., Apt.", nip: "198405232008122001" },
+      { nama: "Welinda Syafri, S.Farm., Apt.", nip: "198401112009122003" },
+      { nama: "Tri Astuti Rahmawati, S.TP., M.Sc.", nip: "198409022009122002" },
+      { nama: "Sony Lawrensia, S.Farm., Apt.", nip: "198407042009122002" },
+      { nama: "Prawita Lintang Larasati, S.Farm., Apt.", nip: "198808232014022002" },
+      { nama: "Pratiwi Setianingsih, S.Farm., Apt.", nip: "198911282014022003" },
+      { nama: "Puspa Sari Paniti Ratri, S.Farm., Apt.", nip: "198701232015022001" },
+      { nama: "Muhammad Herpi Akbar, S.Farm., Apt., M.Farm.", nip: "199311132019031002" },
+      { nama: "Wedita Destriani, S.Farm., Apt.", nip: "199402242019032007" },
+      { nama: "Rachmadiniarni, S.Si.", nip: "198206252014022001" },
+      { nama: "Frenandha Dwi Dharmawan, S.Si.", nip: "199102022015021004" },
+      { nama: "Atika Melati, S.Farm., Apt.", nip: "199411102019032006" },
+      { nama: "Ahmad Burhan Rifa'i, S.TP.", nip: "198905172015021004" },
+      { nama: "Ririn Suprihanti, S.K.M.", nip: "198605052009122004" },
+      { nama: "Marruni Zariah, S.Farm., Apt.", nip: "198703202008122003" },
+      { nama: "Anita Indriyastuti, S.M.", nip: "198510222008122002" },
+      { nama: "Lia Tri Wahyuni, S.Si.", nip: "198801132008122001" },
+      { nama: "Indita Tiara Puspa, S.T.P.", nip: "198703152008122002" },
+      { nama: "Riantika Kurniati, S.Farm.", nip: "198802172009122003" },
+      { nama: "Priya Tri Nanda, S.Si.", nip: "199503222019031004" },
+      { nama: "Ade Yan Emerson, S.Kom.", nip: "198801142010121002" },
+      { nama: "Nungki Nuari Dewi, S.Si.", nip: "199607202019032003" },
+      { nama: "Rizki Afriyanti, ST.", nip: "199708032019032001" },
+      { nama: "Ika Kartika, S.T.P.", nip: "198610022009122002" },
+      { nama: "Kafidul Ulum, S.TP.", nip: "199205172019031007" },
+      { nama: "apt. Rizky Rahmadhani Muslim, S.Farm.", nip: "199602172022032004" },
+      { nama: "Hudana Alam Putra, S.Sos.", nip: "199601072019031003" },
+      { nama: "apt. Tiara Rani, S.Farm.", nip: "199609202022032004" },
+      { nama: "apt. Angela Marselly Br Barus, S.Farm.", nip: "199703252022032002" },
+      { nama: "Veni Oktivia, SE.", nip: "199310172019032004" },
+      { nama: "Fatrisia Ratnasari, SE.", nip: "199605122019032007" },
+      { nama: "Frans Eryxon Ambarita, A.Md.", nip: "198408072007121001" },
+      { nama: "Hana Mardiah, S.E.", nip: "199408022020122002" },
+      { nama: "Riska Widiyana, S.Si.", nip: "199212132022032001" },
+      { nama: "Muhammad Apriadi, A.Md.", nip: "198704282009121001" },
+      { nama: "Netty Desi Margaretta Manullang, S.E.", nip: "199312032020122001" },
+      { nama: "Rizky Wirani, S.T.", nip: "199505162022032001" },
+      { nama: "Ina Miranti, S.Si.", nip: "199811152022032002" },
+      { nama: "Septo Dwi Yan Purnomo, S.T.P.", nip: "199209142015021001" },
+      { nama: "Talia Lucluba Madina, S.T.P.", nip: "199603152025062005" },
+      { nama: "Alvindra Pratama, S.T.", nip: "199409252025061004" },
+      { nama: "Yogi Hasudungan, S.Kom.", nip: "199504252025061004" },
+      { nama: "Lukman Hakim Rachmawan, S.M.", nip: "200004082025061010" },
+      { nama: "Al Ihya Yunus Putri, S.Sos.", nip: "199512312019032005" },
+      { nama: "Nabila Mukhriza, A.Md.", nip: "199805092020122002" },
+      { nama: "Tio Lestarina M Hutajulu, A.Md.", nip: "198806042020122001" },
+      { nama: "Muchtar Ghanda Taruna, A.Md.", nip: "199408272025061001" },
+      { nama: "Dani Pena Prianto, A.Md.", nip: "199206302025061002" },
+      { nama: "Donny Tua Hamonangan, S.H.", nip: "199004282024211008" },
+      { nama: "Atik Riwati, S.I.Kom.", nip: "199403302025212028" },
+      { nama: "Syahri Syarif, S.P.", nip: "199402232025211023" },
+      { nama: "Dedi Afriyansyah, S.Kom.", nip: "198812092025211012" },
+      { nama: "M. Rusdi, A.Md.", nip: "199002182025211013" }
+    ];
+
+    const PERILAKU = [
+      { id: 1, perilaku: "Memenuhi Kebutuhan Pegawai", core_value: "Berorientasi Pelayanan", klasifikasi: "Positif" },
+      { id: 2, perilaku: "Adil", core_value: "Berorientasi Pelayanan", klasifikasi: "Positif" },
+      { id: 3, perilaku: "Berorientasi pada Kepuasan Pelanggan", core_value: "Berorientasi Pelayanan", klasifikasi: "Positif" },
+      { id: 4, perilaku: "Solutif", core_value: "Berorientasi Pelayanan", klasifikasi: "Positif" },
+      { id: 5, perilaku: "Menjaga Kualitas", core_value: "Berorientasi Pelayanan", klasifikasi: "Positif" },
+      { id: 6, perilaku: "Memiliki Tanggung Jawab Sosial", core_value: "Berorientasi Pelayanan", klasifikasi: "Positif" },
+      { id: 7, perilaku: "Ramah", core_value: "Berorientasi Pelayanan", klasifikasi: "Positif" },
+      { id: 8, perilaku: "Melayani Sepenuh Hati", core_value: "Berorientasi Pelayanan", klasifikasi: "Positif" },
+      { id: 9, perilaku: "Mengutamakan Keselamatan", core_value: "Berorientasi Pelayanan", klasifikasi: "Positif" },
+      { id: 10, perilaku: "Mengutamakan Keamanan", core_value: "Berorientasi Pelayanan", klasifikasi: "Positif" },
+      { id: 11, perilaku: "Birokratis", core_value: "Berorientasi Pelayanan", klasifikasi: "Negatif/perlu diwaspadai" },
+      { id: 12, perilaku: "Berintegritas", core_value: "Akuntabel", klasifikasi: "Positif" },
+      { id: 13, perilaku: "Cermat", core_value: "Akuntabel", klasifikasi: "Positif" },
+      { id: 14, perilaku: "Berhati-Hati", core_value: "Akuntabel", klasifikasi: "Positif" },
+      { id: 15, perilaku: "Jujur", core_value: "Akuntabel", klasifikasi: "Positif" },
+      { id: 16, perilaku: "Disiplin", core_value: "Akuntabel", klasifikasi: "Positif" },
+      { id: 17, perilaku: "Konflik Kepentingan", core_value: "Akuntabel", klasifikasi: "Negatif/perlu diwaspadai" },
+      { id: 18, perilaku: "Mengontrol", core_value: "Akuntabel", klasifikasi: "Kontekstual" },
+      { id: 19, perilaku: "Mengeksploitasi", core_value: "Akuntabel", klasifikasi: "Negatif" },
+      { id: 20, perilaku: "Mendapatkan Kejelasan", core_value: "Akuntabel", klasifikasi: "Positif" },
+      { id: 21, perilaku: "Konsisten", core_value: "Akuntabel", klasifikasi: "Positif" },
+      { id: 22, perilaku: "Menaati Aturan/Kebijakan", core_value: "Akuntabel", klasifikasi: "Positif" },
+      { id: 23, perilaku: "Melempar Tanggung Jawab", core_value: "Akuntabel", klasifikasi: "Negatif" },
+      { id: 24, perilaku: "Memanipulasi", core_value: "Akuntabel", klasifikasi: "Negatif" },
+      { id: 25, perilaku: "Koruptif", core_value: "Akuntabel", klasifikasi: "Negatif" },
+      { id: 26, perilaku: "Memahami Tugas & Fungsi Pekerjaan", core_value: "Akuntabel", klasifikasi: "Positif" },
+      { id: 27, perilaku: "Mengelola Sumber Daya", core_value: "Akuntabel", klasifikasi: "Positif" },
+      { id: 28, perilaku: "Beretika", core_value: "Akuntabel", klasifikasi: "Positif" },
+      { id: 29, perilaku: "Menghindari Risiko", core_value: "Akuntabel", klasifikasi: "Kontekstual" },
+      { id: 30, perilaku: "Efektif & Efisien", core_value: "Akuntabel", klasifikasi: "Positif" },
+      { id: 31, perilaku: "Dapat Diandalkan", core_value: "Akuntabel", klasifikasi: "Positif" },
+      { id: 32, perilaku: "Transparan", core_value: "Akuntabel", klasifikasi: "Positif" },
+      { id: 33, perilaku: "Bertanggung Jawab", core_value: "Akuntabel", klasifikasi: "Positif" },
+      { id: 34, perilaku: "Perencanaan Anggaran yang Baik", core_value: "Akuntabel", klasifikasi: "Positif" },
+      { id: 35, perilaku: "Fokus pada Pengurangan Biaya", core_value: "Akuntabel", klasifikasi: "Kontekstual" },
+      { id: 36, perilaku: "Memberikan Kinerja Terbaik", core_value: "Kompeten", klasifikasi: "Positif" },
+      { id: 37, perilaku: "Mengembangkan Kepemimpinan", core_value: "Kompeten", klasifikasi: "Positif" },
+      { id: 38, perilaku: "Berfokus Jangka Panjang", core_value: "Kompeten", klasifikasi: "Positif" },
+      { id: 39, perilaku: "Berorientasi pada Tujuan", core_value: "Kompeten", klasifikasi: "Positif" },
+      { id: 40, perilaku: "Profesional", core_value: "Kompeten", klasifikasi: "Positif" },
+      { id: 41, perilaku: "Kepemimpinan yang Kurang Efektif", core_value: "Kompeten", klasifikasi: "Negatif/perlu diwaspadai" },
+      { id: 42, perilaku: "Lembur", core_value: "Kompeten", klasifikasi: "Kontekstual" },
+      { id: 43, perilaku: "Mentoring", core_value: "Kompeten", klasifikasi: "Positif" },
+      { id: 44, perilaku: "Kompetitif", core_value: "Kompeten", klasifikasi: "Kontekstual" },
+      { id: 45, perilaku: "Berorientasi pada Pencapaian Realisasi", core_value: "Kompeten", klasifikasi: "Positif" },
+      { id: 46, perilaku: "Pembelajar", core_value: "Kompeten", klasifikasi: "Positif" },
+      { id: 47, perilaku: "Fokus pada Pertumbuhan Organisasi", core_value: "Kompeten", klasifikasi: "Positif" },
+      { id: 48, perilaku: "Produktif", core_value: "Kompeten", klasifikasi: "Positif" },
+      { id: 49, perilaku: "Berpikir Menyeluruh", core_value: "Kompeten", klasifikasi: "Positif" },
+      { id: 50, perilaku: "Antusias", core_value: "Kompeten", klasifikasi: "Positif" },
+      { id: 51, perilaku: "Berprestasi", core_value: "Kompeten", klasifikasi: "Positif" },
+      { id: 52, perilaku: "Memiliki Rasa Ingin Tahu", core_value: "Kompeten", klasifikasi: "Positif" },
+      { id: 53, perilaku: "Melakukan Pengembangan Profesi", core_value: "Kompeten", klasifikasi: "Positif" },
+      { id: 54, perilaku: "Berfokus Jangka Pendek", core_value: "Kompeten", klasifikasi: "Kontekstual" },
+      { id: 55, perilaku: "Menyeimbangkan Antara Urusan Pekerjaan & Pribadi", core_value: "Harmonis", klasifikasi: "Positif" },
+      { id: 56, perilaku: "Saling Menghargai", core_value: "Harmonis", klasifikasi: "Positif" },
+      { id: 57, perilaku: "Mengapresiasi Karyawan", core_value: "Harmonis", klasifikasi: "Positif" },
+      { id: 58, perilaku: "Otoriter", core_value: "Harmonis", klasifikasi: "Negatif" },
+      { id: 59, perilaku: "Merangkul Keragaman", core_value: "Harmonis", klasifikasi: "Positif" },
+      { id: 60, perilaku: "Saling Menyalahkan", core_value: "Harmonis", klasifikasi: "Negatif" },
+      { id: 61, perilaku: "Bersikap Positif", core_value: "Harmonis", klasifikasi: "Positif" },
+      { id: 62, perilaku: "Saling Menolong", core_value: "Harmonis", klasifikasi: "Positif" },
+      { id: 63, perilaku: "Peduli", core_value: "Harmonis", klasifikasi: "Positif" },
+      { id: 64, perilaku: "Memberikan Jaminan Kesejahteraan", core_value: "Harmonis", klasifikasi: "Positif" },
+      { id: 65, perilaku: "Bertoleransi", core_value: "Harmonis", klasifikasi: "Positif" },
+      { id: 66, perilaku: "Mengkomunikasikan Nilai-Nilai Organisasi", core_value: "Loyal", klasifikasi: "Positif" },
+      { id: 67, perilaku: "Menjaga Nama Baik", core_value: "Loyal", klasifikasi: "Positif" },
+      { id: 68, perilaku: "Menjaga Rahasia Jabatan & Negara", core_value: "Loyal", klasifikasi: "Positif" },
+      { id: 69, perilaku: "Pemimpin Sebagai Teladan", core_value: "Loyal", klasifikasi: "Positif" },
+      { id: 70, perilaku: "Berdedikasi", core_value: "Loyal", klasifikasi: "Positif" },
+      { id: 71, perilaku: "Memegang Teguh Ideologi Pancasila dan UUD 1945", core_value: "Loyal", klasifikasi: "Positif" },
+      { id: 72, perilaku: "Kreatif & Inovatif", core_value: "Adaptif", klasifikasi: "Positif" },
+      { id: 73, perilaku: "Pasif Terhadap Perubahan", core_value: "Adaptif", klasifikasi: "Negatif" },
+      { id: 74, perilaku: "Terbuka Menerima Masukan", core_value: "Adaptif", klasifikasi: "Positif" },
+      { id: 75, perilaku: "Anti Kritik", core_value: "Adaptif", klasifikasi: "Negatif" },
+      { id: 76, perilaku: "Siap Menghadapi Perubahan", core_value: "Adaptif", klasifikasi: "Positif" },
+      { id: 77, perilaku: "Melakukan Perbaikan yang Berkelanjutan", core_value: "Adaptif", klasifikasi: "Positif" },
+      { id: 78, perilaku: "Membuat Perubahan", core_value: "Adaptif", klasifikasi: "Positif" },
+      { id: 79, perilaku: "Berinisiatif (Proaktif)", core_value: "Adaptif", klasifikasi: "Positif" },
+      { id: 80, perilaku: "Siap Menghadapi Ketidakpastian", core_value: "Adaptif", klasifikasi: "Positif" },
+      { id: 81, perilaku: "Berani Mengambil Risiko", core_value: "Adaptif", klasifikasi: "Positif" },
+      { id: 82, perilaku: "Berbagi Informasi", core_value: "Kolaboratif", klasifikasi: "Positif" },
+      { id: 83, perilaku: "Memberi Dorongan", core_value: "Kolaboratif", klasifikasi: "Positif" },
+      { id: 84, perilaku: "Kesediaan Mendengarkan", core_value: "Kolaboratif", klasifikasi: "Positif" },
+      { id: 85, perilaku: "Bekerjasama", core_value: "Kolaboratif", klasifikasi: "Positif" },
+      { id: 86, perilaku: "Terbuka Dalam Komunikasi", core_value: "Kolaboratif", klasifikasi: "Positif" },
+      { id: 87, perilaku: "Berkolaborasi Lintas Group", core_value: "Kolaboratif", klasifikasi: "Positif" },
+      { id: 88, perilaku: "Sharing Knowledge", core_value: "Kolaboratif", klasifikasi: "Positif" },
+      { id: 89, perilaku: "Memberdayakan SDM (Empowering)", core_value: "Kolaboratif", klasifikasi: "Positif" },
+      { id: 90, perilaku: "Menyelesaikan Perselisihan", core_value: "Kolaboratif", klasifikasi: "Positif" },
+      { id: 91, perilaku: "Silo", core_value: "Kolaboratif", klasifikasi: "Negatif" },
+      { id: 92, perilaku: "Berkontribusi", core_value: "Kolaboratif", klasifikasi: "Positif" }
+    ];
+
+    const PERILAKU_MAP = new Map(PERILAKU.map(p => [p.id, p]));
+
+    const state = {
+      view: "login",
+      step: 1,
+      currentUser: null,
+      selectedPribadi: [],
+      selectedUnit: [],
+      orderedBehaviorsPribadi: [],
+      orderedBehaviorsUnit: [],
+      responses: loadResponses()
+    };
+
+    function normalizeNip(val) {
+      return String(val || "").replace(/\D+/g, "").trim();
+    }
+
+    function loadResponses() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveResponses() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.responses));
+      } catch (e) {
+        console.error("Gagal menyimpan ke localStorage:", e);
+      }
+    }
+
+    function showToast(msg, type = "info") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "fixed bottom-5 right-5 z-50 max-w-sm rounded-xl px-4 py-3 text-sm font-medium shadow-lg border " +
+        (type === "error"
+          ? "bg-red-50 text-red-800 border-red-200"
+          : "bg-[#18222f] text-white border-[#18222f]");
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    function switchView(viewName) {
+      state.view = viewName;
+      document.getElementById("viewLogin").classList.toggle("hidden", viewName !== "login");
+      document.getElementById("viewWelcome").classList.toggle("hidden", viewName !== "welcome");
+      document.getElementById("viewSurvey").classList.toggle("hidden", viewName !== "survey");
+      document.getElementById("viewThanks").classList.toggle("hidden", viewName !== "thanks");
+      document.getElementById("viewAdmin").classList.toggle("hidden", viewName !== "admin");
+      document.getElementById("adminHeaderBadge").classList.toggle("hidden", viewName !== "admin");
+      document.getElementById("adminHeaderBadge").classList.toggle("flex", viewName === "admin");
+      if (viewName === "admin") renderAdminDashboard();
+    }
+
+    function buildBalancedRandomOrder() {
+      const buckets = new Map();
+      CORE_VALUES.forEach(cv => buckets.set(cv, []));
+      PERILAKU.forEach(p => {
+        if (!buckets.has(p.core_value)) buckets.set(p.core_value, []);
+        buckets.get(p.core_value).push(p);
+      });
+      buckets.forEach(arr => {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+      });
+
+      const result = [];
+      let remaining = true;
+      while (remaining) {
+        remaining = false;
+        const roundOrder = [...CORE_VALUES].sort(() => Math.random() - 0.5);
+        for (const cv of roundOrder) {
+          const bucket = buckets.get(cv);
+          if (bucket && bucket.length > 0) {
+            result.push(bucket.shift());
+            remaining = true;
+          }
+        }
+      }
+
+      const positifItems = [];
+      const nonPositifItems = [];
+      result.forEach(item => {
+        if (item.klasifikasi === "Positif") positifItems.push(item);
+        else nonPositifItems.push(item);
+      });
+
+      const totalLen = positifItems.length + nonPositifItems.length;
+      const startSlot = Math.floor(totalLen * 0.42);
+      const combined = new Array(totalLen);
+
+      let npIdx = 0;
+      for (let i = startSlot; i < totalLen && npIdx < nonPositifItems.length; i++) {
+        combined[i] = nonPositifItems[npIdx++];
+      }
+      let pIdx = 0;
+      for (let i = 0; i < totalLen; i++) {
+        if (!combined[i] && pIdx < positifItems.length) {
+          combined[i] = positifItems[pIdx++];
+        }
+      }
+      for (let i = 0; i < totalLen; i++) {
+        if (!combined[i] && npIdx < nonPositifItems.length) {
+          combined[i] = nonPositifItems[npIdx++];
+        }
+      }
+
+      return combined;
+    }
+
+    function getActiveOrderedBehaviors() {
+      if (state.step === 1) {
+        if (!state.orderedBehaviorsPribadi.length) {
+          state.orderedBehaviorsPribadi = buildBalancedRandomOrder();
+        }
+        return state.orderedBehaviorsPribadi;
+      }
+      if (!state.orderedBehaviorsUnit.length) {
+        state.orderedBehaviorsUnit = buildBalancedRandomOrder();
+      }
+      return state.orderedBehaviorsUnit;
+    }
+
+    function getActiveSelection() {
+      return state.step === 1 ? state.selectedPribadi : state.selectedUnit;
+    }
+
+    function toggleBehavior(id) {
+      const list = getActiveSelection();
+      const idx = list.indexOf(id);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+      } else {
+        if (list.length >= TARGET_COUNT) {
+          showToast(`Maksimal ${TARGET_COUNT} perilaku saja.`, "error");
+          return;
+        }
+        list.push(id);
+      }
+      updateSurveyUI();
+    }
+
+    function renderBehaviorGrid() {
+      const grid = document.getElementById("behaviorGrid");
+      const active = new Set(getActiveSelection());
+      const atMax = active.size >= TARGET_COUNT;
+      const list = getActiveOrderedBehaviors();
+
+      grid.innerHTML = list.map(p => {
+        const isSelected = active.has(p.id);
+        const disabled = !isSelected && atMax;
+        return `
+          <button
+            type="button"
+            data-id="${p.id}"
+            ${disabled ? "disabled" : ""}
+            class="behavior-chip text-left px-3 py-2 rounded-xl border border-slate-200/90 bg-white/90 hover:border-[#0b6ec9] text-xs font-medium leading-snug cursor-pointer ${isSelected ? "selected" : ""}"
+          >
+            ${p.perilaku}
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("button[data-id]").forEach(btn => {
+        btn.addEventListener("click", () => toggleBehavior(Number(btn.dataset.id)));
+      });
+    }
+
+    function updateSurveyUI() {
+      const isStep1 = state.step === 1;
+      const active = getActiveSelection();
+
+      document.getElementById("questionTitle").textContent = isStep1
+        ? "Pertanyaan pertama : Nilai-Nilai Pribadi"
+        : "Pertanyaan kedua : Nilai-Nilai Unit Kerja";
+      document.getElementById("questionSubtitle").innerHTML = isStep1
+        ? "<span class=\"inline-block px-2 py-0.5 rounded bg-[#0e3a66] text-[#d8f85a] text-xs font-extrabold uppercase tracking-wide mr-1.5\">Panduan</span>Harap pilih <strong>sepuluh (10)</strong> dari nilai / perilaku berikut <strong>yang menggambarkan diri Anda &amp; Anda anggap penting</strong>. Silakan klik kotak untuk memilih atau menghapus nilai / perilaku."
+        : "<span class=\"inline-block px-2 py-0.5 rounded bg-[#0e3a66] text-[#d8f85a] text-xs font-extrabold uppercase tracking-wide mr-1.5\">Panduan</span>Harap pilih <strong>sepuluh (10)</strong> dari nilai / perilaku berikut <strong>yang menggambarkan unit kerja Anda &amp; Anda anggap penting</strong>. Silakan klik kotak untuk memilih atau menghapus nilai / perilaku.";
+
+      document.getElementById("selectionCounter").textContent = `${active.length} / ${TARGET_COUNT} terpilih`;
+      document.getElementById("btnPrevStep").textContent = isStep1 ? "Kembali ke Login" : "Sebelumnya (Pribadi)";
+      document.getElementById("btnNextStep").textContent = isStep1 ? "Selanjutnya" : "Kirim Jawaban";
+      document.getElementById("btnNextStep").disabled = active.length !== TARGET_COUNT;
+
+      const pillsEl = document.getElementById("selectedPills");
+      if (active.length === 0) {
+        pillsEl.innerHTML = `<span>Belum ada perilaku yang dipilih.</span>`;
+      } else {
+        pillsEl.innerHTML = active.map(id => {
+          const item = PERILAKU_MAP.get(id);
+          return `
+            <button
+              type="button"
+              data-remove="${id}"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0e3a66] text-[#d8f85a] text-[11px] font-semibold hover:bg-[#092949] cursor-pointer"
+              title="Hapus pilihan"
+            >
+              <span>${item ? item.perilaku : id}</span>
+              <span aria-hidden="true">&times;</span>
+            </button>
+          `;
+        }).join("");
+        pillsEl.querySelectorAll("button[data-remove]").forEach(btn => {
+          btn.addEventListener("click", () => toggleBehavior(Number(btn.dataset.remove)));
+        });
+      }
+
+      renderBehaviorGrid();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const rawInput = document.getElementById("nipInput").value;
+      const nip = normalizeNip(rawInput);
+      const errEl = document.getElementById("loginError");
+      errEl.classList.add("hidden");
+
+      if (nip === ADMIN_NIP) {
+        switchView("admin");
+        return;
+      }
+
+      const account = ACCOUNTS.find(a => a.nip === nip);
+      if (!account) {
+        errEl.textContent = "NIP tidak ditemukan dalam daftar pegawai.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const alreadySubmitted = state.responses.some(r => r.nip === account.nip);
+      if (alreadySubmitted) {
+        errEl.textContent = "Kamu sudah ngisi data. Setiap NIP hanya dapat mengisi survei satu kali.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      state.currentUser = account;
+      state.step = 1;
+      state.selectedPribadi = [];
+      state.selectedUnit = [];
+      state.orderedBehaviorsPribadi = buildBalancedRandomOrder();
+      state.orderedBehaviorsUnit = buildBalancedRandomOrder();
+
+      document.getElementById("welcomeUserName").textContent = account.nama;
+      document.getElementById("welcomeUserNip").textContent = account.nip;
+      updateSurveyUI();
+      switchView("welcome");
+    }
+
+    function submitSurvey() {
+      if (!state.currentUser) return;
+      if (state.selectedPribadi.length !== TARGET_COUNT || state.selectedUnit.length !== TARGET_COUNT) {
+        showToast("Pastikan masing-masing memilih tepat 10 perilaku.", "error");
+        return;
+      }
+
+      const record = {
+        timestamp: new Date().toISOString(),
+        nip: state.currentUser.nip,
+        nama: state.currentUser.nama,
+        pribadiIds: [...state.selectedPribadi],
+        unitIds: [...state.selectedUnit]
+      };
+
+      state.responses.push(record);
+      saveResponses();
+
+      state.currentUser = null;
+      state.selectedPribadi = [];
+      state.selectedUnit = [];
+      document.getElementById("nipInput").value = "";
+      switchView("thanks");
+    }
+
+    function renderAdminDashboard() {
+      const total = ACCOUNTS.length;
+      const submittedMap = new Map(state.responses.map(r => [r.nip, r]));
+      const done = submittedMap.size;
+      const pending = Math.max(0, total - done);
+      const rate = total > 0 ? ((done / total) * 100).toFixed(1) : "0.0";
+
+      document.getElementById("kpiTotal").textContent = String(total);
+      document.getElementById("kpiDone").textContent = String(done);
+      document.getElementById("kpiPending").textContent = String(pending);
+      document.getElementById("kpiRate").textContent = `${rate}%`;
+
+      let sumParticipantPct = 0;
+      state.responses.forEach(rec => {
+        const pMap = Object.fromEntries(CORE_VALUES.map(cv => [cv, 0]));
+        const uMap = Object.fromEntries(CORE_VALUES.map(cv => [cv, 0]));
+
+        (rec.pribadiIds || []).forEach(id => {
+          const p = PERILAKU_MAP.get(id);
+          if (p && p.klasifikasi === "Positif" && pMap[p.core_value] !== undefined) {
+            pMap[p.core_value]++;
+          }
+        });
+        (rec.unitIds || []).forEach(id => {
+          const p = PERILAKU_MAP.get(id);
+          if (p && p.klasifikasi === "Positif" && uMap[p.core_value] !== undefined) {
+            uMap[p.core_value]++;
+          }
+        });
+
+        let kesimpulanPeserta = 0;
+        CORE_VALUES.forEach(cv => {
+          if (pMap[cv] > 0 && uMap[cv] > 0) kesimpulanPeserta++;
+        });
+        sumParticipantPct += (kesimpulanPeserta / CORE_VALUES.length) * 100;
+      });
+      const avgImplementation = done > 0 ? (sumParticipantPct / done).toFixed(1) : "0.0";
+      document.getElementById("kpiAvgImplementation").textContent = `${avgImplementation}%`;
+
+      renderParticipantSelectAndTable(submittedMap);
+      renderOfficeImplementationTable(submittedMap);
+
+      const statusBody = document.getElementById("adminStatusBody");
+      statusBody.innerHTML = ACCOUNTS.map((acc, idx) => {
+        const rec = submittedMap.get(acc.nip);
+        return `
+          <tr>
+            <td class="py-2 pr-3 text-[#47627d]">${idx + 1}</td>
+            <td class="py-2 px-3 font-medium text-[#18222f]">${acc.nama}</td>
+            <td class="py-2 px-3 font-mono text-xs text-[#47627d]">${acc.nip}</td>
+            <td class="py-2 px-3">
+              ${rec
+                ? `<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Sudah Mengisi</span>`
+                : `<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Belum Mengisi</span>`
+              }
+            </td>
+            <td class="py-2 pl-3 text-xs text-[#47627d]">${rec ? new Date(rec.timestamp).toLocaleString("id-ID") : "-"}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function getSubmittedParticipantsList() {
+      const submittedMap = new Map(state.responses.map(r => [r.nip, r]));
+      return ACCOUNTS.filter(acc => submittedMap.has(acc.nip)).map(acc => ({
+        nip: acc.nip,
+        nama: acc.nama,
+        rec: submittedMap.get(acc.nip)
+      }));
+    }
+
+    function renderParticipantSuggestions(query = "") {
+      const box = document.getElementById("adminParticipantSuggestions");
+      if (!box) return;
+
+      const q = String(query || "").trim().toLowerCase();
+      const list = getSubmittedParticipantsList().filter(item =>
+        !q || item.nama.toLowerCase().includes(q) || item.nip.includes(q)
+      );
+
+      if (list.length === 0) {
+        box.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-[#47627d]">Tidak ada rekomendasi peserta yang cocok.</div>`;
+        box.classList.remove("hidden");
+        return;
+      }
+
+      box.innerHTML = list.slice(0, 12).map(item => `
+        <button
+          type="button"
+          data-nip="${item.nip}"
+          class="w-full text-left px-3.5 py-2 hover:bg-sky-50 transition cursor-pointer flex items-center justify-between gap-2"
+        >
+          <span class="text-xs font-semibold text-[#0f2338] truncate">${item.nama}</span>
+          <span class="text-[11px] font-mono text-[#47627d] shrink-0">${item.nip}</span>
+        </button>
+      `).join("");
+
+      box.querySelectorAll("button[data-nip]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const nip = btn.dataset.nip;
+          const found = ACCOUNTS.find(a => a.nip === nip);
+          document.getElementById("adminParticipantSelect").value = nip;
+          document.getElementById("adminParticipantSearch").value = found ? found.nama : nip;
+          box.classList.add("hidden");
+          const submittedMap = new Map(state.responses.map(r => [r.nip, r]));
+          renderParticipantSelectAndTable(submittedMap);
+        });
+      });
+
+      box.classList.remove("hidden");
+    }
+
+    function renderParticipantSelectAndTable(submittedMap) {
+      const hiddenSelect = document.getElementById("adminParticipantSelect");
+      const searchInput = document.getElementById("adminParticipantSearch");
+      const metaEl = document.getElementById("adminParticipantMeta");
+      const bodyEl = document.getElementById("adminParticipantBody");
+      if (!hiddenSelect || !metaEl || !bodyEl) return;
+
+      const selectedNip = hiddenSelect.value;
+      const rec = selectedNip ? submittedMap.get(selectedNip) : null;
+
+      if (!rec) {
+        if (selectedNip && searchInput) {
+          hiddenSelect.value = "";
+          searchInput.value = "";
+        }
+        metaEl.textContent = "Silakan cari dan pilih nama peserta pada kolom pencarian di atas.";
+        bodyEl.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-4 text-center text-xs text-[#47627d]">Belum ada peserta yang dipilih.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      const priMap = Object.fromEntries(CORE_VALUES.map(cv => [cv, 0]));
+      const unitMap = Object.fromEntries(CORE_VALUES.map(cv => [cv, 0]));
+
+      (rec.pribadiIds || []).forEach(id => {
+        const p = PERILAKU_MAP.get(id);
+        if (p && p.klasifikasi === "Positif" && priMap[p.core_value] !== undefined) {
+          priMap[p.core_value]++;
+        }
+      });
+      (rec.unitIds || []).forEach(id => {
+        const p = PERILAKU_MAP.get(id);
+        if (p && p.klasifikasi === "Positif" && unitMap[p.core_value] !== undefined) {
+          unitMap[p.core_value]++;
+        }
+      });
+
+      let totalKesimpulan = 0;
+      const rowsHtml = CORE_VALUES.map(cv => {
+        const pVal = priMap[cv];
+        const uVal = unitMap[cv];
+        const kesimpulan = (pVal > 0 && uVal > 0) ? 1 : 0;
+        totalKesimpulan += kesimpulan;
+        return `
+          <tr>
+            <td class="py-2 pr-3 font-medium text-[#18222f]">${cv}</td>
+            <td class="py-2 px-3 text-right">${pVal}</td>
+            <td class="py-2 px-3 text-right">${uVal}</td>
+            <td class="py-2 pl-3 text-center">
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${kesimpulan === 1 ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}">
+                ${kesimpulan}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      const pctKesimpulan = ((totalKesimpulan / CORE_VALUES.length) * 100).toFixed(1);
+      metaEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <strong class="text-[#0f2338]">${rec.nama}</strong>
+            <span class="font-mono ml-1.5">(${rec.nip})</span>
+          </div>
+          <div class="text-xs text-[#47627d]">
+            Submit: ${new Date(rec.timestamp).toLocaleString("id-ID")}
+          </div>
+        </div>
+      `;
+
+      bodyEl.innerHTML = `
+        ${rowsHtml}
+        <tr class="bg-sky-50/80 font-bold text-[#0f2338]">
+          <td class="py-2.5 pr-3">Total Kesimpulan</td>
+          <td class="py-2.5 px-3 text-right" colspan="2">${totalKesimpulan} / ${CORE_VALUES.length}</td>
+          <td class="py-2.5 pl-3 text-center">${pctKesimpulan}%</td>
+        </tr>
+      `;
+    }
+
+    function renderOfficeImplementationTable(submittedMap) {
+      const bodyEl = document.getElementById("adminOfficeImplementationBody");
+      const noteEl = document.getElementById("adminOfficeImplementationNote");
+      if (!bodyEl) return;
+
+      const totalPegawai = ACCOUNTS.length;
+      if (noteEl) {
+        noteEl.textContent = `Basis: ${totalPegawai} Pegawai`;
+      }
+
+      const kesimpulanCounts = Object.fromEntries(CORE_VALUES.map(cv => [cv, 0]));
+
+      state.responses.forEach(rec => {
+        const priMap = Object.fromEntries(CORE_VALUES.map(cv => [cv, 0]));
+        const unitMap = Object.fromEntries(CORE_VALUES.map(cv => [cv, 0]));
+
+        (rec.pribadiIds || []).forEach(id => {
+          const p = PERILAKU_MAP.get(id);
+          if (p && p.klasifikasi === "Positif" && priMap[p.core_value] !== undefined) {
+            priMap[p.core_value]++;
+          }
+        });
+        (rec.unitIds || []).forEach(id => {
+          const p = PERILAKU_MAP.get(id);
+          if (p && p.klasifikasi === "Positif" && unitMap[p.core_value] !== undefined) {
+            unitMap[p.core_value]++;
+          }
+        });
+
+        CORE_VALUES.forEach(cv => {
+          if (priMap[cv] > 0 && unitMap[cv] > 0) {
+            kesimpulanCounts[cv]++;
+          }
+        });
+      });
+
+      bodyEl.innerHTML = CORE_VALUES.map(cv => {
+        const countOne = kesimpulanCounts[cv];
+        const pct = totalPegawai > 0 ? ((countOne / totalPegawai) * 100) : 0;
+        const pctLabel = pct.toFixed(1);
+        const barWidth = Math.min(100, Math.max(0, pct)).toFixed(1);
+
+        return `
+          <tr>
+            <td class="py-2.5 pr-3 font-medium text-[#18222f]">${cv}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-[#0e3a66]">${countOne}</td>
+            <td class="py-2.5 px-3 text-right text-[#47627d]">${totalPegawai}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-[#0f2338]">${pctLabel}%</td>
+            <td class="py-2.5 pl-3">
+              <div class="w-full h-2.5 rounded-full bg-slate-200/80 overflow-hidden">
+                <div class="h-full rounded-full bg-[#0e3a66]" style="width: ${barWidth}%"></div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCsv() {
+      const headers = ["Timestamp", "NIP", "Nama", "Pribadi", "Unit Kerja"];
+      const escapeCsv = val => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const rows = state.responses.map(r => {
+        const pri = (r.pribadiIds || []).map(id => PERILAKU_MAP.get(id)?.perilaku || id).join("; ");
+        const unit = (r.unitIds || []).map(id => PERILAKU_MAP.get(id)?.perilaku || id).join("; ");
+        return [r.timestamp, r.nip, r.nama, pri, unit].map(escapeCsv).join(",");
+      });
+      const csv = "\uFEFF" + [headers.map(escapeCsv).join(","), ...rows].join("\n");
+      downloadFile(csv, "rekap_survey_berakhlak.csv", "text/csv;charset=utf-8;");
+    }
+
+    function exportXls() {
+      const submittedMap = new Map(state.responses.map(r => [r.nip, r]));
+      const priCount = Object.fromEntries(CORE_VALUES.map(cv => [cv, 0]));
+      const unitCount = Object.fromEntries(CORE_VALUES.map(cv => [cv, 0]));
+      let priTotal = 0;
+      let unitTotal = 0;
+
+      state.responses.forEach(r => {
+        (r.pribadiIds || []).forEach(id => {
+          const p = PERILAKU_MAP.get(id);
+          if (p && p.klasifikasi === "Positif") { priCount[p.core_value]++; priTotal++; }
+        });
+        (r.unitIds || []).forEach(id => {
+          const p = PERILAKU_MAP.get(id);
+          if (p && p.klasifikasi === "Positif") { unitCount[p.core_value]++; unitTotal++; }
+        });
+      });
+
+      const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+      const dashRows = CORE_VALUES.map(cv => {
+        const p = priCount[cv];
+        const u = unitCount[cv];
+        const pPct = priTotal ? ((p / priTotal) * 100).toFixed(1) + "%" : "0.0%";
+        const uPct = unitTotal ? ((u / unitTotal) * 100).toFixed(1) + "%" : "0.0%";
+        return `<tr><td>${esc(cv)}</td><td>${p}</td><td>${pPct}</td><td>${u}</td><td>${uPct}</td></tr>`;
+      }).join("");
+
+      const statusRows = ACCOUNTS.map((acc, i) => {
+        const rec = submittedMap.get(acc.nip);
+        return `<tr><td>${i + 1}</td><td>${esc(acc.nama)}</td><td>${esc(acc.nip)}</td><td>${rec ? "Sudah Mengisi" : "Belum Mengisi"}</td><td>${esc(rec ? rec.timestamp : "-")}</td></tr>`;
+      }).join("");
+
+      const jawabRows = state.responses.map(r => {
+        const pri = (r.pribadiIds || []).map(id => PERILAKU_MAP.get(id)?.perilaku || id).join(", ");
+        const unit = (r.unitIds || []).map(id => PERILAKU_MAP.get(id)?.perilaku || id).join(", ");
+        return `<tr><td>${esc(r.timestamp)}</td><td>${esc(r.nip)}</td><td>${esc(r.nama)}</td><td>${esc(pri)}</td><td>${esc(unit)}</td></tr>`;
+      }).join("");
+
+      const masterPerRows = PERILAKU.map(p =>
+        `<tr><td>${p.id}</td><td>${esc(p.perilaku)}</td><td>${esc(p.core_value)}</td><td>${esc(p.klasifikasi)}</td></tr>`
+      ).join("");
+
+      const xml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8" /></head>
+        <body>
+          <table border="1"><caption>Dashboard_Analisa</caption>
+            <tr><th>Core Value</th><th>Pribadi</th><th>% Pribadi</th><th>Unit Kerja</th><th>% Unit Kerja</th></tr>
+            ${dashRows}
+          </table><br/>
+          <table border="1"><caption>Status_Responden</caption>
+            <tr><th>No</th><th>Nama</th><th>NIP</th><th>Status</th><th>Timestamp</th></tr>
+            ${statusRows}
+          </table><br/>
+          <table border="1"><caption>Jawaban_Responden</caption>
+            <tr><th>Timestamp</th><th>NIP</th><th>Nama</th><th>Pribadi</th><th>Unit Kerja</th></tr>
+            ${jawabRows}
+          </table><br/>
+          <table border="1"><caption>Master_Perilaku</caption>
+            <tr><th>ID</th><th>Perilaku</th><th>Core Value Utama</th><th>Klasifikasi</th></tr>
+            ${masterPerRows}
+          </table>
+        </body></html>
+      `;
+      downloadFile(xml, "rekap_survey_berakhlak.xls", "application/vnd.ms-excel;charset=utf-8;");
+    }
+
+    function exportDashboardDetailXls() {
+      const totalPegawai = ACCOUNTS.length;
+      const submittedMap = new Map(state.responses.map(r => [r.nip, r]));
+      const done = submittedMap.size;
+      const pending = Math.max(0, totalPegawai - done);
+      const rate = totalPegawai > 0 ? ((done / totalPegawai) * 100).toFixed(1) : "0.0";
+
+      const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+      const officeCounts = Object.fromEntries(CORE_VALUES.map(cv => [cv, 0]));
+      let sumParticipantPct = 0;
+
+      const participantDetailRows = [];
+      ACCOUNTS.forEach((acc, idx) => {
+        const rec = submittedMap.get(acc.nip);
+        if (!rec) {
+          participantDetailRows.push(`
+            <tr>
+              <td>${idx + 1}</td>
+              <td>${esc(acc.nama)}</td>
+              <td>${esc(acc.nip)}</td>
+              <td>Belum Mengisi</td>
+              <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+              <td>0</td><td>0.0%</td>
+            </tr>
+          `);
+          return;
+        }
+
+        const priMap = Object.fromEntries(CORE_VALUES.map(cv => [cv, 0]));
+        const unitMap = Object.fromEntries(CORE_VALUES.map(cv => [cv, 0]));
+
+        (rec.pribadiIds || []).forEach(id => {
+          const p = PERILAKU_MAP.get(id);
+          if (p && p.klasifikasi === "Positif" && priMap[p.core_value] !== undefined) priMap[p.core_value]++;
+        });
+        (rec.unitIds || []).forEach(id => {
+          const p = PERILAKU_MAP.get(id);
+          if (p && p.klasifikasi === "Positif" && unitMap[p.core_value] !== undefined) unitMap[p.core_value]++;
+        });
+
+        let totalK = 0;
+        const kCells = CORE_VALUES.map(cv => {
+          const k = (priMap[cv] > 0 && unitMap[cv] > 0) ? 1 : 0;
+          if (k === 1) {
+            totalK++;
+            officeCounts[cv]++;
+          }
+          return `<td>${k}</td>`;
+        }).join("");
+
+        const pct = (totalK / CORE_VALUES.length) * 100;
+        sumParticipantPct += pct;
+
+        participantDetailRows.push(`
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${esc(acc.nama)}</td>
+            <td>${esc(acc.nip)}</td>
+            <td>Sudah Mengisi</td>
+            ${kCells}
+            <td>${totalK}</td>
+            <td>${pct.toFixed(1)}%</td>
+          </tr>
+        `);
+      });
+
+      const avgImplementation = done > 0 ? (sumParticipantPct / done).toFixed(1) : "0.0";
+
+      const officeRows = CORE_VALUES.map(cv => {
+        const countOne = officeCounts[cv];
+        const pct = totalPegawai > 0 ? ((countOne / totalPegawai) * 100).toFixed(1) : "0.0";
+        return `<tr><td>${esc(cv)}</td><td>${countOne}</td><td>${totalPegawai}</td><td>${pct}%</td></tr>`;
+      }).join("");
+
+      const coreHeaders = CORE_VALUES.map(cv => `<th>Kesimpulan ${esc(cv)}</th>`).join("");
+
+      const xml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8" /></head>
+        <body>
+          <table border="1"><caption>Ringkasan_KPI_Dashboard</caption>
+            <tr><th>Total Pegawai</th><th>Sudah Mengisi</th><th>Belum Mengisi</th><th>Partisipasi</th><th>Rata-Rata Implementasi</th></tr>
+            <tr><td>${totalPegawai}</td><td>${done}</td><td>${pending}</td><td>${rate}%</td><td>${avgImplementation}%</td></tr>
+          </table><br/>
+          <table border="1"><caption>Persentase_Implementasi_Kantor</caption>
+            <tr><th>Core Value</th><th>Kesimpulan = 1</th><th>Total Pegawai</th><th>Persentase</th></tr>
+            ${officeRows}
+          </table><br/>
+          <table border="1"><caption>Detail_Kesimpulan_Per_Peserta</caption>
+            <tr>
+              <th>No</th><th>Nama Pegawai</th><th>NIP</th><th>Status</th>
+              ${coreHeaders}
+              <th>Total Kesimpulan</th><th>Persentase</th>
+            </tr>
+            ${participantDetailRows.join("")}
+          </table>
+        </body></html>
+      `;
+      downloadFile(xml, "detail_dashboard_berakhlak.xls", "application/vnd.ms-excel;charset=utf-8;");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("loginForm").addEventListener("submit", handleLogin);
+      document.getElementById("btnWelcomeBack").addEventListener("click", () => {
+        state.currentUser = null;
+        switchView("login");
+      });
+      document.getElementById("btnStartSurvey").addEventListener("click", () => {
+        state.step = 1;
+        updateSurveyUI();
+        switchView("survey");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      document.getElementById("btnPrevStep").addEventListener("click", () => {
+        if (state.step === 2) {
+          state.step = 1;
+          updateSurveyUI();
+        } else {
+          switchView("login");
+        }
+      });
+      document.getElementById("btnNextStep").addEventListener("click", () => {
+        if (state.step === 1) {
+          if (state.selectedPribadi.length !== TARGET_COUNT) return;
+          state.step = 2;
+          updateSurveyUI();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          submitSurvey();
+        }
+      });
+      document.getElementById("btnBackToLogin").addEventListener("click", () => switchView("login"));
+      document.getElementById("btnLogoutAdmin").addEventListener("click", () => switchView("login"));
+
+      const participantSearch = document.getElementById("adminParticipantSearch");
+      const participantSuggestions = document.getElementById("adminParticipantSuggestions");
+      participantSearch.addEventListener("focus", () => renderParticipantSuggestions(participantSearch.value));
+      participantSearch.addEventListener("input", () => {
+        document.getElementById("adminParticipantSelect").value = "";
+        renderParticipantSuggestions(participantSearch.value);
+        const submittedMap = new Map(state.responses.map(r => [r.nip, r]));
+        renderParticipantSelectAndTable(submittedMap);
+      });
+      document.addEventListener("click", (evt) => {
+        if (!participantSearch.contains(evt.target) && !participantSuggestions.contains(evt.target)) {
+          participantSuggestions.classList.add("hidden");
+        }
+      });
+      document.getElementById("btnExportDashboardXls").addEventListener("click", exportDashboardDetailXls);
+      document.getElementById("btnExportXls").addEventListener("click", exportXls);
+      document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+      document.getElementById("btnResetData").addEventListener("click", () => {
+        state.responses = [];
+        saveResponses();
+        renderAdminDashboard();
+        showToast("Seluruh data jawaban berhasil direset.");
+      });
+
+      state.orderedBehaviorsPribadi = buildBalancedRandomOrder();
+      state.orderedBehaviorsUnit = buildBalancedRandomOrder();
+      switchView("login");
+    });
+  </script>
+</body>
+</html>
